@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>โรงเรียนวัดยางขาว - ระบบสารสนเทศ</title>
+  
+  <!-- Libraries -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Sarabun', 'sans-serif'], display: ['Prompt', 'sans-serif'] },
+          colors: { brand: '#2563EB', dark: '#1E293B', soft: '#F8FAFC' }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #F8FAFC; color: #334155; overflow-x: hidden; }
+    .hero-bg { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); }
+    .glass-card { background: #ffffff; border-radius: 20px; box-shadow: 0 10px 30px -5px rgba(0,0,0,0.05); border: 1px solid rgba(226,232,240,0.8); transition: all 0.3s ease; }
+    .hover-card:hover { transform: translateY(-4px); box-shadow: 0 20px 35px -5px rgba(37,99,235,0.08); border-color: #BFDBFE; }
+    .slide-up { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .fade-enter-active, .fade-leave-active { transition: opacity 0.4s ease; }
+    .fade-enter-from, .fade-leave-to { opacity: 0; }
+
+    /* Volume Slider Styling */
+    input[type=range] { -webkit-appearance: none; background: transparent; }
+    input[type=range]::-webkit-slider-runnable-track { background: #E2E8F0; height: 4px; border-radius: 2px; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 14px; width: 14px; border-radius: 50%; background: #2563EB; margin-top: -5px; cursor: pointer; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen font-sans">
+
+<div id="app" class="flex flex-col min-h-screen">
+
+  <!-- HEADER -->
+  <header class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-slate-100 shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center max-w-6xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 md:w-12 md:h-12 bg-white rounded-full p-1 shadow-sm border border-slate-100 flex-shrink-0">
+           <img src="https://i.postimg.cc/zXTS7QqP/476654764-950978723679669-3233380605041658885-n.jpg" alt="School Logo" class="w-full h-full object-contain">
+        </div>
+        <div>
+           <h1 class="font-display font-bold text-lg md:text-xl text-slate-800 leading-tight">โรงเรียนวัดยางขาว</h1>
+           <p class="text-[10px] md:text-xs text-brand font-medium">สพป.นครสวรรค์ เขต 1</p>
+        </div>
+      </div>
+      
+      <!-- MUSIC PLAYER & STATUS -->
+      <div class="flex items-center gap-3">
+         <!-- Music Control -->
+         <div class="flex items-center bg-slate-50 border border-slate-200 rounded-full px-2 py-1 md:px-3 md:py-1.5 gap-2 shadow-inner">
+            <button @click="toggleMusic" type="button" class="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center bg-brand text-white rounded-full hover:scale-105 active:scale-95 transition-all shadow-md">
+                <i :class="['fa-solid text-[10px] md:text-xs', isPlaying ? 'fa-pause' : 'fa-play']"></i>
+            </button>
+            <div class="hidden md:flex items-center gap-2">
+                <input type="range" min="0" max="1" step="0.05" v-model="volume" @input="updateVolume" class="w-16 cursor-pointer">
+            </div>
+            <audio ref="audioPlayer" :src="musicUrl" loop @play="isPlaying = true" @pause="isPlaying = false"></audio>
+         </div>
+
+         <span class="hidden sm:flex text-[11px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-full items-center gap-1.5 shadow-sm">
+            <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span> ระบบออนไลน์
+         </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero-bg py-12 px-4 text-center relative border-b border-slate-100">
+     <div class="container mx-auto max-w-6xl relative z-10 slide-up">
+        <h2 class="text-3xl md:text-4xl font-display font-bold text-slate-800 mb-3 tracking-tight">ระบบสารสนเทศเพื่อการเรียนรู้</h2>
+        <p class="text-slate-600 text-sm md:text-base max-w-xl mx-auto">วิชาการเป็นเลิศ ส่งเสริมการอ่าน เชิดชูคุณธรรม พัฒนาสิ่งแวดล้อม</p>
+     </div>
+  </div>
+
+  <main class="container mx-auto max-w-6xl px-4 flex-grow space-y-10 -mt-6 pb-20 relative z-20">
+    
+    <!-- NEWS -->
+    <section class="slide-up">
+       <div class="glass-card overflow-hidden">
+            <div v-if="newsList.length === 0" class="w-full aspect-video flex flex-col items-center justify-center bg-slate-50 text-slate-400">
+               <i class="fa-solid fa-circle-notch fa-spin text-3xl mb-4 text-brand"></i>
+               <span class="text-sm">กำลังโหลดข้อมูล...</span>
+            </div>
+            <div v-else class="cursor-pointer bg-white" @click="openLink(currentNewsItem.link)">
+               <div class="flex flex-col w-full">
+                     <div class="relative w-full aspect-video md:aspect-[21/9] bg-slate-900 flex items-center justify-center">
+                         <img :src="currentNewsItem.image" class="w-full h-full object-contain" alt="News">
+                     </div>
+                     <div class="p-6">
+                        <h3 class="text-xl font-display font-bold text-slate-800 mb-2">{{ currentNewsItem.topic }}</h3>
+                        <div class="text-xs text-slate-500">เผยแพร่เมื่อ: {{ currentNewsItem.date }}</div>
+                     </div>
+               </div>
+            </div>
+       </div>
+    </section>
+
+    <!-- MANAGEMENT -->
+    <section class="slide-up" style="animation-delay: 0.2s">
+       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div v-for="admin in admins" :key="admin.name" class="glass-card p-5 text-center hover-card">
+              <div class="w-20 h-20 mx-auto rounded-full overflow-hidden mb-4 border-2 border-brand/10">
+                  <img :src="admin.img" class="w-full h-full object-cover">
+              </div>
+              <h4 class="font-display font-bold text-slate-800 text-sm mb-1">{{ admin.name }}</h4>
+              <p class="text-[10px] font-bold text-brand uppercase">{{ admin.role }}</p>
+          </div>
+       </div>
+    </section>
+
+    <!-- LEADERBOARD IFRAME -->
+    <section class="slide-up" style="animation-delay: 0.3s">
+        <div class="glass-card overflow-hidden bg-white" style="height: 650px;">
+            <iframe v-if="leaderboardUrl" :src="leaderboardUrl" class="w-full h-full border-0"></iframe>
+            <div v-else class="flex h-full items-center justify-center text-slate-400">กำลังเชื่อมต่อฐานข้อมูล...</div>
+        </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-8 text-center mt-auto">
+    <p class="text-sm font-bold text-slate-800">โรงเรียนวัดยางขาว สพป.นครสวรรค์ เขต 1</p>
+    <p class="text-xs text-slate-400 mt-1">จำนวนผู้เข้าชม: {{ visitorCount }} ครั้ง</p>
+  </footer>
+
+  <!-- Floating Msg -->
+  <button @click="showMessageModal = true" class="fixed bottom-6 right-6 w-14 h-14 bg-brand text-white rounded-full shadow-xl flex items-center justify-center text-xl z-50 hover:scale-110 transition">
+      <i class="fa-regular fa-comment-dots"></i>
+  </button>
+
+  <!-- Modal -->
+  <div v-if="showMessageModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+      <div class="bg-white p-6 rounded-3xl w-full max-w-sm slide-up">
+          <h3 class="font-display font-bold text-lg mb-4">ส่งข้อความถึงโรงเรียน</h3>
+          <textarea v-model="msg" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl mb-4 h-32 focus:outline-none focus:border-brand" placeholder="ระบุข้อความของคุณ..."></textarea>
+          <div class="flex gap-2">
+              <button @click="showMessageModal = false" class="flex-1 py-3 text-slate-500 font-bold">ยกเลิก</button>
+              <button @click="sendMsg" class="flex-1 py-3 bg-brand text-white rounded-xl font-bold">ส่งข้อมูล</button>
+          </div>
+      </div>
+  </div>
+
+</div>
+
+<script>
+const { createApp, ref, reactive, computed, onMounted } = Vue;
+
+createApp({
+  setup() {
+    const loading = ref(true);
+    const showMessageModal = ref(false);
+    const msg = ref('');
+    const visitorCount = ref('...');
+    const newsList = ref([]);
+    const leaderboardUrl = ref('');
+    const activeNewsIndex = ref(0);
+
+    // MUSIC CONFIG
+    const audioPlayer = ref(null);
+    const isPlaying = ref(false);
+    const volume = ref(localStorage.getItem('music_volume') || 0.5);
+    // เปลี่ยนลิงก์ MP3 ตรงนี้ (ใช้ Direct Link จาก Google Drive ที่คุณให้มา)
+    const musicUrl = ref("https://drive.google.com/uc?export=download&id=123Xv32yZdUaY1dLK6RY_GdZL3WydF_Ma");
+
+    const admins = [
+        { name: 'นายชาณัตถ์ รุ่งรัตน์', role: 'ผู้อำนวยการโรงเรียน', img: 'https://i.postimg.cc/zBLTgttz/S-6332432.jpg' },
+        { name: 'น.ส.อภิชยาษ์ บุญรักษา', role: 'งานทั่วไป', img: 'https://i.postimg.cc/G2g1qMMq/Gemini-Generated-Image-lkowh4lkowh4lkow.png' },
+        { name: 'น.ส.เจนจิรา โพธิ์ทองคำ', role: 'งานวิชาการ', img: 'https://i.postimg.cc/rp8Xc63C/S-2883592.jpg' },
+        { name: 'นางสุพินทิพย์ ธรรมจักร์', role: 'งานงบประมาณ', img: 'https://i.postimg.cc/pXhP1HMZ/126055.jpg' }
+    ];
+
+    const currentNewsItem = computed(() => newsList.value[activeNewsIndex.value] || {});
+
+    const toggleMusic = () => {
+        if (!audioPlayer.value) return;
+        if (audioPlayer.value.paused) {
+            audioPlayer.value.play().catch(e => console.log("User interaction required"));
+        } else {
+            audioPlayer.value.pause();
+        }
+    };
+
+    const updateVolume = () => {
+        if (audioPlayer.value) {
+            audioPlayer.value.volume = volume.value;
+            localStorage.setItem('music_volume', volume.value);
+        }
+    };
+
+    const initAutoplay = () => {
+        // กฎเบราว์เซอร์: ต้องรอการคลิก 1 ครั้งถึงจะเล่นได้
+        const startPlay = () => {
+            if(audioPlayer.value) {
+                audioPlayer.value.volume = volume.value;
+                audioPlayer.value.play().then(() => {
+                    window.removeEventListener('click', startPlay);
+                }).catch(e => {});
+            }
+        };
+        window.addEventListener('click', startPlay);
+    };
+
+    const fetchContent = () => {
+        // หากใช้งานบน Google Apps Script ให้เรียก google.script.run
+        if (typeof google !== 'undefined') {
+            google.script.run.withSuccessHandler(res => {
+                newsList.value = res.data.news;
+                visitorCount.value = res.data.visitor;
+                leaderboardUrl.value = res.data.leaderboard_url;
+            }).getInitialData();
+        } else {
+            // จำลองข้อมูลกรณีเปิดไฟล์ HTML ตรงๆ
+            newsList.value = [{ topic: 'ยินดีต้อนรับสู่เว็บไซต์โรงเรียน', date: '01/01/2567', image: 'https://placehold.co/1200x600?text=Welcome', link: '#' }];
+            visitorCount.value = '1,234';
+            leaderboardUrl.value = ''; 
+        }
+    };
+
+    onMounted(() => {
+        fetchContent();
+        initAutoplay();
+        // สลับข่าว
+        setInterval(() => {
+            if(newsList.value.length > 0) activeNewsIndex.value = (activeNewsIndex.value + 1) % newsList.value.length;
+        }, 5000);
+    });
+
+    return {
+        admins, newsList, activeNewsIndex, currentNewsItem, visitorCount, leaderboardUrl,
+        showMessageModal, msg, isPlaying, volume, musicUrl, audioPlayer,
+        toggleMusic, updateVolume, openLink: (u) => window.open(u, '_blank'),
+        sendMsg: () => { Swal.fire('ส่งข้อความสำเร็จ', 'ขอบคุณสำหรับข้อเสนอแนะ', 'success'); showMessageModal.value = false; }
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
